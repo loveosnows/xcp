@@ -1,15 +1,15 @@
-eduOS - A teaching operating system
+mona - A teaching operating system
 ===================================
 
 Introduction
 ------------
 
-eduOS is a Unix-like computer operating system based on a monolithic architecture for educational purposes.
+mona is a Unix-like computer operating system based on a monolithic architecture for educational purposes.
 It is derived from following tutorials and software distributions.
  
 0. bkerndev - Bran's Kernel Development Tutorial
 
-   The first steps to realize eduOS based on Bran's Kernel Development 
+   The first steps to realize mona based on Bran's Kernel Development 
    Tutorial (http://www.osdever.net/tutorials/view/brans-kernel-development-tutorial).
    In particular, the initialization of GDT, IDT and the interrupt handlers are derived
    from this tutorial.
@@ -22,13 +22,13 @@ It is derived from following tutorials and software distributions.
    the permission of UNIX System Laboratories, Inc.
 
 2. JamesM's kernel development tutorials
-   The first version of eduOS's virtual filesystem and its initial
+   The first version of mona's virtual filesystem and its initial
    ramdiks is is derived from JamesM's kernel development tutorials.
    (http://www.jamesmolloy.co.uk/tutorial_html/index.html)
 
 3. newlib
    The C library "newlib" is used to build user-level aplications on the top
-   of eduOS. Newlib is a collection of source code, it is
+   of mona. Newlib is a collection of source code, it is
    distributed under the terms of several different licenses. All of the
    licensing is either public domain or BSD-like, which means that even
    proprietary applications can adopt newlib because its use does not
@@ -37,40 +37,40 @@ It is derived from following tutorials and software distributions.
    which is included in the directory newlib or in newlib's source code.
 
 
-Requirements of eduOS
+Requirements of mona
 ---------------------
 
-* Currently, eduOS supports only x86-based architectures (32 & 64 bit).
+* Currently, mona supports only x86-based architectures (32 & 64 bit).
 * Following command line tools have to be installed:
   make, gcc, binutil, git, qemu, nams, gdb
 * The test PC has to use grub as bootloader.
 
-Building eduOS
+Building mona
 --------------
 
 0. Copy on a 64 bit system Makefile64.example or on 32 bit system Makefile32.example to Makefile. Edit this Makefile to meet your individual convenience.
-1. Copy include/eduos/config.h.example to include/eduos/config.h and edit this config file to 
+1. Copy include/mona/config.h.example to include/mona/config.h and edit this config file to 
    meet your individual convenience.
 2. Build kernel with "make"
 
-Start eduOS via qemu
+Start mona via qemu
 --------------------
 0. Install qemu to emulate an x86 architecture
 1. Start emulator with "make qemu"
 
-Boot eduOS via grub
+Boot mona via grub
 -------------------
-0. Copy eduos.elf as eduos.bin into the directory /boot. (cp eduos.elf /boot/eduos.bin)
+0. Copy mona.elf as mona.bin into the directory /boot. (cp mona.elf /boot/mona.bin)
 1. Create a boot entry in the grub menu. This depends on the version of grub, which is used by 
    the installed Linux system. For instance, we added following lines to /boot/grub/grub.cfg:
 
 <pre>
-   ### BEGIN /etc/grub.d/40_custom ###
+# mona
    # This file provides an easy way to add custom menu entries.  Simply type the
    # menu entries you want to add after this comment.  Be careful not to change
    # the 'exec tail' line above.
-   menuentry "Boot eduOS!" {
-          multiboot       /boot/eduos.bin
+   menuentry "Boot mona!" {
+          multiboot       /boot/mona.bin
           boot
    }
 </pre>
