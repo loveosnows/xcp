@@ -65,7 +65,7 @@ Boot mona via grub
    the installed Linux system. For instance, we added following lines to /boot/grub/grub.cfg:
 
 <pre>
-# mona
+# Matrix
    # This file provides an easy way to add custom menu entries.  Simply type the
    # menu entries you want to add after this comment.  Be careful not to change
    # the 'exec tail' line above.
