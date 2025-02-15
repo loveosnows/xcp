@@ -28,7 +28,9 @@
 #include <eduos/stddef.h>
 #include <eduos/stdio.h>
 #include <eduos/string.h>
+#include <eduos/tasks.h>
 #include <eduos/processor.h>
+#include <eduos/tasks.h>
 
 /* 
  * Note that linker symbols are not variables, they have no memory allocated for
@@ -41,24 +43,42 @@ extern const void bss_end;
 extern char __BUILD_DATE;
 extern char __BUILD_TIME;
 
+static int foo(void* arg)
+{
+	int i = 0;
+
+	for(i=0; i<5; i++) {
+		kprintf("hello from %s\n", (char*) arg);
+		reschedule();
+	}
+
+	return 0;
+}
+
 static int eduos_init(void)
 {
 	// initialize .bss section
 	memset((void*)&bss_start, 0x00, ((size_t) &bss_end - (size_t) &bss_start));
 
 	koutput_init();
+	multitasking_init();
 
 	return 0;
 }
 
 int main(void)
 {
+	tid_t id1;
+	tid_t id2;
 	eduos_init();
 
 	kprintf("This is eduOS %s Build %u, %u\n", EDUOS_VERSION, &__BUILD_DATE, &__BUILD_TIME);
 	kprintf("Kernel starts at %p and ends at %p\n", &kernel_start, &kernel_end);
-	kprintf("\nHello World!\n");
-	
+
+	create_kernel_task(&id1, foo, "foo1", NORMAL_PRIO);
+	create_kernel_task(&id2, foo, "foo2", NORMAL_PRIO);
+	reschedule();
+
 	while(1) { 
 		NOP8;
 	}
