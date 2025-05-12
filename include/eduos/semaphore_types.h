@@ -49,11 +49,11 @@ typedef struct {
 	/// Position in queue
 	unsigned int pos;
 	/// Access lock
-	spinlock_t lock;
+	spinlock_irqsave_t lock;
 } sem_t;
 
 /// Macro for initialization of semaphore
-#define SEM_INIT(v) {v, {[0 ... MAX_TASKS-1] = MAX_TASKS}, 0, SPINLOCK_INIT}
+#define SEM_INIT(v) {v, {[0 ... MAX_TASKS-1] = MAX_TASKS}, 0, SPINLOCK_IRQSAVE_INIT}
 
 #ifdef __cplusplus
 }
