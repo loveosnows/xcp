@@ -28,10 +28,13 @@
 #include <eduos/stddef.h>
 #include <eduos/stdio.h>
 #include <eduos/string.h>
+#include <eduos/time.h>
 #include <eduos/tasks.h>
 #include <eduos/processor.h>
 #include <eduos/tasks.h>
 #include <eduos/semaphore.h>
+#include <asm/irq.h>
+#include <asm/irqflags.h>
 
 /* 
  * Note that linker symbols are not variables, they have no memory allocated for
@@ -48,13 +51,10 @@ static sem_t sem;
 
 static int foo(void* arg)
 {
-	int i = 0;
+	int i;
 
-	for(i=0; i<5; i++) {
-		sem_wait(&sem);
+	for(i=0; i<10; i++) {
 		kprintf("hello from %s\n", (char*) arg);
-		reschedule();
-		sem_post(&sem);
 	}
 
 	return 0;
@@ -65,6 +65,9 @@ static int eduos_init(void)
 	// initialize .bss section
 	memset((void*)&bss_start, 0x00, ((size_t) &bss_end - (size_t) &bss_start));
 
+	system_init();
+	irq_init();
+	timer_init();
 	koutput_init();
 	multitasking_init();
 
@@ -80,13 +83,17 @@ int main(void)
 	kprintf("This is eduOS %s Build %u, %u\n", EDUOS_VERSION, &__BUILD_DATE, &__BUILD_TIME);
 	kprintf("Kernel starts at %p and ends at %p\n", &kernel_start, &kernel_end);
 
+	irq_enable();
+	system_calibration();
+
+	kprintf("Processor frequency: %u MHz\n", get_cpu_frequency());
+	
 	sem_init(&sem, 1);
 	create_kernel_task(&id1, foo, "foo1", NORMAL_PRIO);
 	create_kernel_task(&id2, foo, "foo2", NORMAL_PRIO);
-	reschedule();
 
 	while(1) { 
-		NOP8;
+		HALT;
 	}
 
 	return 0;
