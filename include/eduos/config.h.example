@@ -40,6 +40,7 @@ extern "C" {
 #define CACHE_LINE		64
 #define KERNEL_STACK_SIZE	(8*1024)
 #define PAGE_SHIFT		12
+#define INT_SYSCALL		0x80
 
 #define BYTE_ORDER LITTLE_ENDIAN
 
