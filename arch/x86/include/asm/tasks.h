@@ -59,7 +59,10 @@ void switch_context(size_t** stack);
  * - 0 on success
  * - -EINVAL (-22) on failure
  */
-int create_default_frame(task_t* task, entry_point_t ep, void* arg, uint8_t user);
+int create_default_frame(task_t* task, entry_point_t ep, void* arg);
+
+/** @brief Copy kernel stack pointer to TSS */
+void set_kernel_stack(size_t stack);
 
 /** @brief Register a task's TSS at GDT
  *
@@ -71,6 +74,22 @@ static inline int register_task(void)
 	uint16_t sel = 5 << 3;
 
 	asm volatile ("ltr %%ax" : : "a"(sel));
+
+	return 0;
+}
+
+/** @brief Jump back to user code
+ *
+ * This function runs the user code after stopping it just as if
+ * it was a return from a procedure.
+ *
+ * @return 0 in any case
+ */
+static inline int jump_to_user_code(uint32_t ep, uint32_t stack)
+{
+	asm volatile ("mov %0, %%ds; mov %0, %%fs; mov %0, %%gs; mov %0, %%es" :: "r"(0x23));
+	asm volatile ("push $0x23; push %0; push $0x1B; push %1" :: "r"(stack), "r"(ep));
+	asm volatile ("lret" ::: "cc");
 
 	return 0;
 }
