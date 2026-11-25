@@ -29,12 +29,16 @@
 #include <eduos/string.h>
 #include <eduos/stdarg.h>
 #include <eduos/spinlock.h>
+#include <asm/uart.h>
 #include <asm/vga.h>
 
 static spinlock_irqsave_t olock = SPINLOCK_IRQSAVE_INIT;
 
 int koutput_init(void)
 {
+#ifdef CONFIG_UART
+	uart_init();
+#endif
 #ifdef CONFIG_VGA
 	vga_init();
 #endif
@@ -45,6 +49,9 @@ int koutput_init(void)
 int kputchar(int c)
 {
 	spinlock_irqsave_lock(&olock);
+#ifdef CONFIG_UART
+	uart_putchar(c);
+#endif
 #ifdef CONFIG_VGA
 	vga_putchar(c);
 #endif
@@ -55,12 +62,10 @@ int kputchar(int c)
 
 int kputs(const char *str)
 {
-#ifdef CONFIG_VGA
 	int i;
+
 	for(i=0; str[i] != '\0'; i++)
-		vga_putchar((int) str[i]);
+		kputchar((int) str[i]);
 
 	return i;
-#else
-#endif
 }
